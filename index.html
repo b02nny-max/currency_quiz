@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Currency Count Quiz</title>
+
+<style>
+body{
+    margin:0;
+    font-family:"Comic Sans MS",Arial;
+    background:linear-gradient(135deg,#ffe259,#ffa751);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+.quiz{
+    background:#fff;
+    width:95%;
+    max-width:460px;
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 12px 25px rgba(0,0,0,.3);
+    text-align:center;
+}
+h1{color:#e65100}
+.money-area{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin:15px 0;
+}
+.money-area img{
+    max-width:90px;
+    border-radius:8px;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+.options button{
+    width:100%;
+    padding:12px;
+    margin:7px 0;
+    font-size:18px;
+    border-radius:14px;
+    border:none;
+    background:#4caf50;
+    color:#fff;
+}
+.correct{background:#2196f3!important}
+.wrong{background:#f44336!important}
+.score{
+    font-size:18px;
+    color:#6a1b9a;
+    font-weight:bold;
+}
+.next{
+    margin-top:12px;
+    padding:12px 20px;
+    font-size:18px;
+    border-radius:16px;
+    border:none;
+    background:#ff9800;
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz">
+<h1>💰 Count the Money</h1>
+
+<div class="money-area" id="moneyArea"></div>
+<div class="options" id="options"></div>
+
+<div class="score">Score: <span id="score">0</span></div>
+<button class="next" onclick="newQuestion()">Next ➡️</button>
+</div>
+
+<script>
+const items=[
+ {value:1,img:"images/coin_1.png"},
+ {value:2,img:"images/coin_2.png"},
+ {value:5,img:"images/coin_5.png"},
+ {value:10,img:"images/coin_10.png"},
+ {value:20,img:"images/note_20.png"},
+ {value:50,img:"images/note_50.png"},
+ {value:100,img:"images/note_100.png"},
+ {value:200,img:"images/note_200.png"},
+ {value:500,img:"images/note_500.png"}
+];
+
+let correct=0,score=0;
+
+// 🔊 Sound
+const audio=new (window.AudioContext||window.webkitAudioContext)();
+function play(ok){
+ const o=audio.createOscillator();
+ const g=audio.createGain();
+ o.connect(g);g.connect(audio.destination);
+ o.frequency.value=ok?800:200;
+ g.gain.value=.2;
+ o.start();o.stop(audio.currentTime+.25);
+}
+
+// 🎉 Confetti
+function celebrate(){
+ for(let i=0;i<30;i++){
+  const c=document.createElement("div");
+  c.style.position="fixed";
+  c.style.width="10px";
+  c.style.height="10px";
+  c.style.top="-10px";
+  c.style.left=Math.random()*100+"%";
+  c.style.background=`hsl(${Math.random()*360},100%,50%)`;
+  c.style.animation="fall 2s linear forwards";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),2000);
+ }
+}
+
+function newQuestion(){
+ const m=document.getElementById("moneyArea");
+ const o=document.getElementById("options");
+ m.innerHTML="";o.innerHTML="";
+ correct=0;
+
+ let count=Math.floor(Math.random()*3)+3;
+ for(let i=0;i<count;i++){
+  const it=items[Math.floor(Math.random()*items.length)];
+  correct+=it.value;
+  const img=document.createElement("img");
+  img.src=it.img;
+  img.alt="₹"+it.value;
+  m.appendChild(img);
+ }
+
+ let answers=new Set([correct]);
+ while(answers.size<4){
+  let w=correct+(Math.floor(Math.random()*5)-2)*10;
+  if(w>0)answers.add(w);
+ }
+
+ [...answers].sort(()=>Math.random()-.5).forEach(a=>{
+  const b=document.createElement("button");
+  b.textContent="₹ "+a;
+  b.onclick=()=>check(b,a);
+  o.appendChild(b);
+ });
+}
+
+function check(btn,ans){
+ document.querySelectorAll(".options button").forEach(b=>b.disabled=true);
+ if(ans===correct){
+  btn.classList.add("correct");
+  score++;
+  document.getElementById("score").textContent=score;
+  play(true);celebrate();
+ }else{
+  btn.classList.add("wrong");
+  play(false);
+ }
+}
+
+newQuestion();
+</script>
+
+<style>
+@keyframes fall{
+ to{transform:translateY(700px) rotate(360deg);opacity:0}
+}
+</style>
+
+</body>
+</html>
+
